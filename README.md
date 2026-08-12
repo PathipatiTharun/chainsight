@@ -15,7 +15,7 @@ questions supply-chain teams actually ask:
 - **Geographic exposure** — "If every supplier in one country went offline, what ships late?"
 - **Dependency tracing** — "*How* exactly does Supplier X end up inside Product Y?"
 
-> **Live demo:** `<hosted-url-here>` · **Screen recording:** `<recording-link-here>`
+> **Live demo:** [chainsight-o0as.onrender.com](https://chainsight-o0as.onrender.com) *(free tier — first load after idle takes ~1 min while the server wakes)* · **Screen recording:** `<recording-link-here>`
 
 ## Why a graph database?
 
