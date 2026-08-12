@@ -1,0 +1,288 @@
+"""
+Seed catalog for ChainSight: a fictional consumer-electronics brand
+("Volt / Slate / AeroBook / Pulse" product lines).
+
+The catalog is hand-curated so the graph tells a coherent story:
+  * leaf parts feed sub-assemblies, sub-assemblies feed products (a DAG —
+    shared parts like the BMS board or 12 MP camera appear in many products);
+  * some components are deliberately single-sourced (the SoCs, OLED panels,
+    the 5G modem…) so the risk analytics have something real to surface.
+
+Shipment history is generated deterministically in the seed command on top
+of this catalog.
+
+Component entry: (id, name, category, kind, unit_cost_usd, lead_time_days)
+"""
+
+COMPONENTS = [
+    # --- Display -----------------------------------------------------------
+    ("oled-6-1",     'OLED Panel 6.1"',             "Display",      "part", 54.0, 35),
+    ("oled-6-7",     'OLED Panel 6.7"',             "Display",      "part", 78.0, 35),
+    ("oled-1-9",     'OLED Panel 1.9" (Watch)',     "Display",      "part", 22.0, 30),
+    ("lcd-10-9",     'LCD Panel 10.9"',             "Display",      "part", 46.0, 28),
+    ("lcd-14",       'Laptop LCD 14"',              "Display",      "part", 61.0, 28),
+    ("digitizer",    "Touch Digitizer",             "Display",      "part", 9.5,  21),
+    ("cover-glass",  "Aluminosilicate Cover Glass", "Display",      "part", 7.0,  14),
+    ("ddic",         "Display Driver IC",           "Display",      "part", 4.2,  42),
+    ("polarizer",    "Polarizer Film",              "Display",      "part", 1.8,  14),
+    # --- Power -------------------------------------------------------------
+    ("cell-3000",    "Li-ion Cell 3,000 mAh",       "Power",        "part", 11.0, 30),
+    ("cell-4500",    "Li-ion Cell 4,500 mAh",       "Power",        "part", 14.5, 30),
+    ("cell-300",     "Li-Po Cell 300 mAh",          "Power",        "part", 4.0,  25),
+    ("cell-60wh",    "Laptop Cell Pack 60 Wh",      "Power",        "part", 38.0, 30),
+    ("bms",          "Battery Management Board",    "Power",        "part", 3.6,  21),
+    ("pmic",         "Power Management IC",         "Power",        "part", 5.4,  49),
+    ("usbc",         "USB-C Port Assembly",         "Power",        "part", 1.9,  14),
+    ("qi-coil",      "Wireless Charging Coil",      "Power",        "part", 2.8,  21),
+    ("psu-ac",       "Internal AC Power Supply",    "Power",        "part", 9.9,  28),
+    # --- Compute -----------------------------------------------------------
+    ("soc-a1",       "A1 Flagship SoC",             "Compute",      "part", 96.0, 70),
+    ("soc-a1l",      "A1 Lite SoC",                 "Compute",      "part", 48.0, 63),
+    ("soc-w1",       "W1 Wearable SoC",             "Compute",      "part", 19.0, 56),
+    ("cpu-n14",      "N14 Notebook CPU",            "Compute",      "part", 172.0, 70),
+    ("ram-8",        "8 GB LPDDR5 RAM",             "Compute",      "part", 24.0, 42),
+    ("ram-16",       "16 GB LPDDR5 RAM",            "Compute",      "part", 41.0, 42),
+    ("nand-128",     "128 GB NAND Flash",           "Compute",      "part", 17.0, 35),
+    ("nand-256",     "256 GB NAND Flash",           "Compute",      "part", 28.0, 35),
+    ("ssd-512",      "512 GB NVMe SSD",             "Compute",      "part", 52.0, 30),
+    ("pcb",          "HDI PCB Substrate",           "Compute",      "part", 6.8,  25),
+    # --- Camera ------------------------------------------------------------
+    ("sensor-50",    "50 MP Image Sensor",          "Camera",       "part", 26.0, 49),
+    ("sensor-12",    "12 MP Image Sensor",          "Camera",       "part", 9.0,  42),
+    ("lens",         "Precision Lens Stack",        "Camera",       "part", 5.5,  30),
+    ("ois",          "OIS Actuator",                "Camera",       "part", 7.2,  45),
+    # --- Audio -------------------------------------------------------------
+    ("spk",          "Speaker Driver",              "Audio",        "part", 2.4,  21),
+    ("mic",          "MEMS Microphone",             "Audio",        "part", 0.9,  21),
+    ("codec",        "Audio Codec IC",              "Audio",        "part", 3.1,  42),
+    # --- Connectivity ------------------------------------------------------
+    ("modem-5g",     "5G Modem",                    "Connectivity", "part", 34.0, 56),
+    ("wifi-bt",      "Wi-Fi/BT Combo Module",       "Connectivity", "part", 6.5,  35),
+    ("gps",          "GNSS Module",                 "Connectivity", "part", 3.8,  35),
+    ("nfc",          "NFC Controller",              "Connectivity", "part", 2.2,  35),
+    ("antenna",      "Antenna Band Set",            "Connectivity", "part", 3.4,  18),
+    # --- Sensors -----------------------------------------------------------
+    ("imu",          "6-Axis IMU",                  "Sensors",      "part", 2.6,  30),
+    ("fingerprint",  "Ultrasonic Fingerprint Sensor", "Sensors",    "part", 5.9,  38),
+    ("hr-sensor",    "Optical Heart-Rate Sensor",   "Sensors",      "part", 6.4,  40),
+    ("als",          "Ambient Light Sensor",        "Sensors",      "part", 0.8,  21),
+    # --- Mechanical --------------------------------------------------------
+    ("chassis-phone", "Aluminum Phone Chassis",     "Mechanical",   "part", 12.5, 21),
+    ("chassis-tab",  "Aluminum Tablet Chassis",     "Mechanical",   "part", 18.0, 21),
+    ("chassis-lap",  "Aluminum Laptop Chassis",     "Mechanical",   "part", 27.0, 25),
+    ("chassis-spk",  "Speaker Enclosure",           "Mechanical",   "part", 8.5,  18),
+    ("case-ti",      "Titanium Watch Case",         "Mechanical",   "part", 21.0, 30),
+    ("strap",        "Fluoroelastomer Strap",       "Mechanical",   "part", 3.2,  14),
+    ("hinge",        "Precision Hinge Assembly",    "Mechanical",   "part", 9.8,  28),
+    ("haptic",       "Linear Haptic Motor",         "Mechanical",   "part", 3.9,  25),
+    ("bud-shell",    "Earbud Housing Pair",         "Mechanical",   "part", 2.1,  14),
+    ("case-shell",   "Charging Case Shell",         "Mechanical",   "part", 3.3,  14),
+    # --- Thermal -----------------------------------------------------------
+    ("heat-pipe",    "Copper Heat Pipe",            "Thermal",      "part", 4.1,  21),
+    ("fan",          "Blower Fan Module",           "Thermal",      "part", 5.6,  25),
+    ("graphite",     "Graphite Thermal Sheet",      "Thermal",      "part", 1.2,  14),
+    # --- Input -------------------------------------------------------------
+    ("keyboard",     "Backlit Keyboard Module",     "Input",        "part", 14.0, 25),
+    ("trackpad",     "Glass Trackpad Module",       "Input",        "part", 11.5, 25),
+    # --- Sub-assemblies (built in-house from the parts above) --------------
+    ("asm-disp-67",   'Display Module 6.7" OLED',   "Display",      "assembly", 108.0, 10),
+    ("asm-disp-61",   'Display Module 6.1" OLED',   "Display",      "assembly", 84.0,  10),
+    ("asm-disp-tab",  'Display Module 10.9" LCD',   "Display",      "assembly", 71.0,  10),
+    ("asm-disp-lap",  'Display Module 14"',         "Display",      "assembly", 82.0,  10),
+    ("asm-disp-watch", "Watch Display Module",      "Display",      "assembly", 31.0,  8),
+    ("asm-batt-3000", "Battery Pack 3,000 mAh",     "Power",        "assembly", 16.0,  7),
+    ("asm-batt-4500", "Battery Pack 4,500 mAh",     "Power",        "assembly", 19.5,  7),
+    ("asm-batt-lap",  "Laptop Battery Pack",        "Power",        "assembly", 43.0,  7),
+    ("asm-batt-micro", "Micro Battery Pack",        "Power",        "assembly", 8.5,   7),
+    ("asm-main-pro",  "Flagship Phone Mainboard",   "Compute",      "assembly", 248.0, 14),
+    ("asm-main-lite", "Lite Phone Mainboard",       "Compute",      "assembly", 122.0, 14),
+    ("asm-main-tab",  "Tablet Mainboard",           "Compute",      "assembly", 172.0, 14),
+    ("asm-main-lap",  "Laptop Mainboard",           "Compute",      "assembly", 335.0, 14),
+    ("asm-main-watch", "Watch Mainboard",           "Compute",      "assembly", 42.0,  12),
+    ("asm-main-spk",  "Speaker Mainboard",          "Compute",      "assembly", 94.0,  12),
+    ("asm-cam-50",    "50 MP Camera Module",        "Camera",       "assembly", 41.0,  10),
+    ("asm-cam-12",    "12 MP Camera Module",        "Camera",       "assembly", 15.5,  10),
+    ("asm-audio",     "Stereo Audio Module",        "Audio",        "assembly", 7.5,   7),
+    ("asm-thermal",   "Active Cooling Module",      "Thermal",      "assembly", 11.5,  7),
+    ("asm-input",     "Laptop Input Deck",          "Input",        "assembly", 27.0,  8),
+    ("asm-anc",       "ANC Acoustic Module",        "Audio",        "assembly", 8.0,   8),
+]
+
+# assembly_id -> [(child_component_id, quantity), ...]
+ASSEMBLY_BOMS = {
+    "asm-disp-67":   [("oled-6-7", 1), ("digitizer", 1), ("cover-glass", 1), ("ddic", 1), ("polarizer", 1)],
+    "asm-disp-61":   [("oled-6-1", 1), ("digitizer", 1), ("cover-glass", 1), ("ddic", 1), ("polarizer", 1)],
+    "asm-disp-tab":  [("lcd-10-9", 1), ("digitizer", 1), ("cover-glass", 1), ("ddic", 1)],
+    "asm-disp-lap":  [("lcd-14", 1), ("cover-glass", 1), ("ddic", 1), ("polarizer", 1)],
+    "asm-disp-watch": [("oled-1-9", 1), ("cover-glass", 1), ("ddic", 1)],
+    "asm-batt-3000": [("cell-3000", 1), ("bms", 1)],
+    "asm-batt-4500": [("cell-4500", 1), ("bms", 1)],
+    "asm-batt-lap":  [("cell-60wh", 1), ("bms", 1)],
+    "asm-batt-micro": [("cell-300", 1), ("bms", 1)],
+    "asm-main-pro":  [("pcb", 1), ("soc-a1", 1), ("ram-16", 1), ("nand-256", 1), ("pmic", 1),
+                      ("modem-5g", 1), ("wifi-bt", 1), ("nfc", 1), ("codec", 1)],
+    "asm-main-lite": [("pcb", 1), ("soc-a1l", 1), ("ram-8", 1), ("nand-128", 1), ("pmic", 1),
+                      ("wifi-bt", 1), ("nfc", 1), ("codec", 1)],
+    "asm-main-tab":  [("pcb", 1), ("soc-a1", 1), ("ram-8", 1), ("nand-256", 1), ("pmic", 1), ("wifi-bt", 1)],
+    "asm-main-lap":  [("pcb", 1), ("cpu-n14", 1), ("ram-16", 2), ("ssd-512", 1), ("pmic", 1), ("wifi-bt", 1)],
+    "asm-main-watch": [("pcb", 1), ("soc-w1", 1), ("pmic", 1), ("wifi-bt", 1), ("gps", 1), ("nfc", 1)],
+    "asm-main-spk":  [("pcb", 1), ("soc-a1l", 1), ("ram-8", 1), ("pmic", 1), ("wifi-bt", 1), ("codec", 1)],
+    "asm-cam-50":    [("sensor-50", 1), ("lens", 1), ("ois", 1)],
+    "asm-cam-12":    [("sensor-12", 1), ("lens", 1)],
+    "asm-audio":     [("spk", 2), ("mic", 2)],
+    "asm-thermal":   [("heat-pipe", 1), ("fan", 1), ("graphite", 1)],
+    "asm-input":     [("keyboard", 1), ("trackpad", 1)],
+    "asm-anc":       [("spk", 1), ("mic", 2), ("codec", 1)],
+}
+
+# (id, name, category, sku, launch_year)
+PRODUCTS = [
+    ("volt-x-pro",  "Volt X Pro",        "Smartphone", "VXP-2026", 2026),
+    ("volt-x",      "Volt X",            "Smartphone", "VX-2026",  2026),
+    ("volt-lite",   "Volt Lite",         "Smartphone", "VL-2025",  2025),
+    ("slate-tab",   "Slate Tab 11",      "Tablet",     "ST11-2025", 2025),
+    ("aerobook-14", "AeroBook 14",       "Laptop",     "AB14-2026", 2026),
+    ("pulse-watch", "Pulse Watch",       "Wearable",   "PW-2026",  2026),
+    ("echobuds",    "EchoBuds Pro",      "Audio",      "EBP-2025", 2025),
+    ("nova-speaker", "Nova Home Speaker", "Audio",     "NHS-2024", 2024),
+]
+
+# product_id -> [(component_id, quantity), ...]  (top level of each BOM)
+PRODUCT_BOMS = {
+    "volt-x-pro":  [("asm-disp-67", 1), ("asm-batt-4500", 1), ("asm-main-pro", 1),
+                    ("asm-cam-50", 1), ("asm-cam-12", 1), ("asm-audio", 1),
+                    ("chassis-phone", 1), ("haptic", 1), ("fingerprint", 1),
+                    ("usbc", 1), ("antenna", 1), ("imu", 1), ("als", 1),
+                    ("graphite", 2), ("qi-coil", 1)],
+    "volt-x":      [("asm-disp-61", 1), ("asm-batt-3000", 1), ("asm-main-pro", 1),
+                    ("asm-cam-50", 1), ("asm-audio", 1), ("chassis-phone", 1),
+                    ("haptic", 1), ("fingerprint", 1), ("usbc", 1), ("antenna", 1),
+                    ("imu", 1), ("als", 1)],
+    "volt-lite":   [("asm-disp-61", 1), ("asm-batt-3000", 1), ("asm-main-lite", 1),
+                    ("asm-cam-12", 1), ("asm-audio", 1), ("chassis-phone", 1),
+                    ("usbc", 1), ("antenna", 1), ("imu", 1), ("als", 1)],
+    "slate-tab":   [("asm-disp-tab", 1), ("asm-batt-4500", 2), ("asm-main-tab", 1),
+                    ("asm-cam-12", 1), ("asm-audio", 1), ("chassis-tab", 1),
+                    ("usbc", 1), ("antenna", 1), ("als", 1)],
+    "aerobook-14": [("asm-disp-lap", 1), ("asm-batt-lap", 1), ("asm-main-lap", 1),
+                    ("asm-thermal", 1), ("asm-input", 1), ("asm-cam-12", 1),
+                    ("asm-audio", 1), ("chassis-lap", 1), ("hinge", 1),
+                    ("usbc", 2), ("antenna", 1)],
+    "pulse-watch": [("asm-disp-watch", 1), ("asm-batt-micro", 1), ("asm-main-watch", 1),
+                    ("hr-sensor", 1), ("imu", 1), ("case-ti", 1), ("strap", 1),
+                    ("haptic", 1), ("qi-coil", 1), ("als", 1)],
+    "echobuds":    [("asm-anc", 2), ("asm-batt-micro", 3), ("bud-shell", 1),
+                    ("case-shell", 1), ("usbc", 1), ("qi-coil", 1), ("wifi-bt", 1)],
+    "nova-speaker": [("asm-main-spk", 1), ("spk", 3), ("mic", 4), ("chassis-spk", 1),
+                     ("psu-ac", 1), ("antenna", 1)],
+}
+
+# (id, name, country, city)
+SUPPLIERS = [
+    ("formosa-semi",      "Formosa Semiconductor",  "Taiwan",      "Hsinchu"),
+    ("unidisplay-semi",   "UniDisplay Semiconductor", "Taiwan",    "Tainan"),
+    ("hanul-display",     "Hanul Display",          "South Korea", "Asan"),
+    ("daesung-energy",    "Daesung Energy",         "South Korea", "Cheonan"),
+    ("ampere-cell",       "Ampere Cell Co.",        "China",       "Ningbo"),
+    ("ruby-panel",        "Ruby Panel Co.",         "China",       "Hefei"),
+    ("sakura-optics",     "Sakura Optics",          "Japan",       "Nagano"),
+    ("nishiyama-materials", "Nishiyama Materials",  "Japan",       "Osaka"),
+    ("takeda-micro",      "Takeda Micro",           "Japan",       "Kyoto"),
+    ("brightglass-sz",    "BrightGlass Technologies", "China",     "Shenzhen"),
+    ("dragon-pcb",        "Dragon Circuit Works",   "China",       "Suzhou"),
+    ("lantern-acoustics", "Lantern Acoustics",      "China",       "Dongguan"),
+    ("goldenharbor",      "Golden Harbor Electronics", "China",    "Shenzhen"),
+    ("meishan-metals",    "Meishan Metalworks",     "China",       "Foshan"),
+    ("cascade-semi",      "Cascade Semiconductors", "United States", "Portland"),
+    ("redwood-memory",    "Redwood Memory",         "United States", "Boise"),
+    ("rheinwerk-sensorik", "Rheinwerk Sensorik",    "Germany",     "Dresden"),
+    ("mekong-precision",  "Mekong Precision",       "Vietnam",     "Hanoi"),
+    ("penang-micro",      "Penang Microsystems",    "Malaysia",    "Penang"),
+    ("deccan-components", "Deccan Components",      "India",       "Chennai"),
+    ("alpina-micro",      "Alpina Micromechanics",  "Switzerland", "Neuchâtel"),
+    ("siam-devices",      "Siam Device Works",      "Thailand",    "Bangkok"),
+]
+
+# component_id -> [supplier_id, ...]  (first listed = primary source)
+SUPPLY_MAP = {
+    "oled-6-1":     ["hanul-display"],
+    "oled-6-7":     ["hanul-display"],
+    "oled-1-9":     ["hanul-display"],
+    "lcd-10-9":     ["ruby-panel"],
+    "lcd-14":       ["ruby-panel"],
+    "digitizer":    ["brightglass-sz", "goldenharbor"],
+    "cover-glass":  ["brightglass-sz"],
+    "ddic":         ["unidisplay-semi"],
+    "polarizer":    ["nishiyama-materials"],
+    "cell-3000":    ["daesung-energy", "ampere-cell"],
+    "cell-4500":    ["daesung-energy", "ampere-cell"],
+    "cell-300":     ["daesung-energy"],
+    "cell-60wh":    ["daesung-energy", "ampere-cell"],
+    "bms":          ["deccan-components", "ampere-cell"],
+    "pmic":         ["cascade-semi", "penang-micro"],
+    "usbc":         ["goldenharbor", "deccan-components"],
+    "qi-coil":      ["goldenharbor"],
+    "psu-ac":       ["siam-devices"],
+    "soc-a1":       ["formosa-semi"],
+    "soc-a1l":      ["formosa-semi"],
+    "soc-w1":       ["formosa-semi"],
+    "cpu-n14":      ["formosa-semi"],
+    "ram-8":        ["redwood-memory"],
+    "ram-16":       ["redwood-memory"],
+    "nand-128":     ["redwood-memory"],
+    "nand-256":     ["redwood-memory"],
+    "ssd-512":      ["redwood-memory"],
+    "pcb":          ["dragon-pcb", "deccan-components"],
+    "sensor-50":    ["sakura-optics"],
+    "sensor-12":    ["sakura-optics", "takeda-micro"],
+    "lens":         ["sakura-optics"],
+    "ois":          ["takeda-micro"],
+    "spk":          ["lantern-acoustics"],
+    "mic":          ["lantern-acoustics", "penang-micro"],
+    "codec":        ["penang-micro"],
+    "modem-5g":     ["cascade-semi"],
+    "wifi-bt":      ["unidisplay-semi", "penang-micro"],
+    "gps":          ["penang-micro"],
+    "nfc":          ["penang-micro"],
+    "antenna":      ["goldenharbor", "deccan-components"],
+    "imu":          ["takeda-micro", "rheinwerk-sensorik"],
+    "fingerprint":  ["rheinwerk-sensorik"],
+    "hr-sensor":    ["rheinwerk-sensorik"],
+    "als":          ["takeda-micro"],
+    "chassis-phone": ["meishan-metals"],
+    "chassis-tab":  ["meishan-metals"],
+    "chassis-lap":  ["meishan-metals"],
+    "chassis-spk":  ["meishan-metals", "mekong-precision"],
+    "case-ti":      ["alpina-micro"],
+    "strap":        ["mekong-precision"],
+    "hinge":        ["alpina-micro"],
+    "haptic":       ["goldenharbor"],
+    "bud-shell":    ["mekong-precision"],
+    "case-shell":   ["mekong-precision"],
+    "heat-pipe":    ["nishiyama-materials"],
+    "fan":          ["siam-devices"],
+    "graphite":     ["nishiyama-materials"],
+    "keyboard":     ["siam-devices"],
+    "trackpad":     ["siam-devices", "brightglass-sz"],
+}
+
+# (id, name, country, city)
+FACTORIES = [
+    ("fct-shenzhen", "Longhua Assembly Plant",  "China",    "Shenzhen"),
+    ("fct-chennai",  "Sriperumbudur Plant",     "India",    "Chennai"),
+    ("fct-taoyuan",  "Taoyuan Notebook Works",  "Taiwan",   "Taoyuan"),
+    ("fct-hanoi",    "Bac Ninh Plant",          "Vietnam",  "Hanoi"),
+    ("fct-penang",   "Bayan Lepas Plant",       "Malaysia", "Penang"),
+]
+
+# product_id -> [factory_id, ...]
+ASSEMBLY_SITES = {
+    "volt-x-pro":  ["fct-shenzhen"],
+    "volt-x":      ["fct-shenzhen", "fct-chennai"],
+    "volt-lite":   ["fct-chennai"],
+    "slate-tab":   ["fct-chennai"],
+    "aerobook-14": ["fct-taoyuan"],
+    "pulse-watch": ["fct-penang"],
+    "echobuds":    ["fct-hanoi"],
+    "nova-speaker": ["fct-hanoi"],
+}
